@@ -1,6 +1,6 @@
-import { dataUrl, draftKey, maxDocumentSize, parsePortfolio, primesThrough } from "./model.js";
-import { $, $$, button, copyText, element, icon, link } from "./ui.js";
-import { setupEditor } from "./editor.js";
+import { dataUrl, draftKey, maxDocumentSize, parsePortfolio, primesThrough } from "./model.js?v=20261202-2";
+import { $, $$, button, copyText, element, icon, link } from "./ui.js?v=20261202-2";
+import { setupEditor } from "./editor.js?v=20261202-2";
 
 const search = $("#project-search");
 const filters = $("#filters");

@@ -1,5 +1,5 @@
-import { dataUrl, maxDocumentSize, parsePortfolio, parseProfile, parseProject, projectId } from "./model.js";
-import { $, $$, button, element, icon } from "./ui.js";
+import { dataUrl, maxDocumentSize, parsePortfolio, parseProfile, parseProject, projectId } from "./model.js?v=20261202-2";
+import { $, $$, button, element, icon } from "./ui.js?v=20261202-2";
 
 const editor = $("#editor");
 const projectForm = $("#project-form");
