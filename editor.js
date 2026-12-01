@@ -128,7 +128,7 @@ export function setupEditor(store) {
     projectForm.reset();
     editingId = project?.id || "";
     imageData = project?.image.startsWith("data:") ? project.image : "";
-    for (const field of ["title", "category", "summary", "description", "year", "repo", "demo"]) {
+    for (const field of ["title", "category", "format", "summary", "problem", "solution", "benefit", "description", "year", "repo", "demo"]) {
       projectForm.elements[field].value = project?.[field] || "";
     }
     projectForm.elements.art.value = project?.art || "type";

@@ -59,7 +59,9 @@ export function parseProfile(value) {
   }
   return {
     role: cleanText(profile.role, 60, "Роль", true),
+    headline: cleanText(profile.headline, 160, "Заголовок первого экрана"),
     intro: cleanText(profile.intro, 220, "Вступление", true),
+    note: cleanText(profile.note, 220, "Подпись под вступлением"),
     bio: cleanText(profile.bio, 2000, "Обо мне"),
     stack: cleanTags(profile.stack, "Технологии"),
     github: httpLink(profile.github, "GitHub"),
@@ -79,7 +81,11 @@ export function parseProject(value) {
     id,
     title: cleanText(project.title, 80, "Название", true),
     category: cleanText(project.category, 32, "Категория", true),
+    format: cleanText(project.format, 60, "Формат проекта"),
     summary: cleanText(project.summary, 220, "Короткое описание", true),
+    problem: cleanText(project.problem, 1200, "Задача"),
+    solution: cleanText(project.solution, 1200, "Решение"),
+    benefit: cleanText(project.benefit, 1200, "Практическая польза"),
     description: cleanText(project.description, 4000, "Подробности"),
     tags: cleanTags(project.tags, "Технологии"),
     year,

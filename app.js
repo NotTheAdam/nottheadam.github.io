@@ -9,6 +9,7 @@ const dialog = $("#project-dialog");
 const detail = $("#project-detail");
 const detailPrefix = "#project/";
 const posterPrimes = new Set(primesThrough(32));
+const defaultHeadline = $("#hero-title").textContent;
 let category = "";
 let published;
 let draft;
@@ -60,18 +61,34 @@ function makeTags(tags) {
   return list;
 }
 
+function inquiryAddress(profile) {
+  return profile.telegram || profile.kwork || (profile.email ? "mailto:" + profile.email : "") || profile.github;
+}
+
 function applyProfile(profile) {
   $("#profile-role").textContent = profile.role;
+  $("#hero-title").textContent = profile.headline || defaultHeadline;
   $("#profile-intro").textContent = profile.intro;
+  $("#profile-note").textContent = profile.note;
+  $("#profile-note").hidden = !profile.note;
   $("#profile-bio").textContent = profile.bio;
   $(".about-text").hidden = !profile.bio;
   $(".stack").hidden = !profile.stack.length;
   $("#about").hidden = !profile.bio && !profile.stack.length;
   $('.site-nav a[href="#about"]').hidden = $("#about").hidden;
   $("#profile-stack").replaceWith(Object.assign(makeTags(profile.stack), { id: "profile-stack" }));
-  const github = $("[data-github]");
-  github.hidden = !profile.github;
-  github.href = profile.github || "#contact";
+  const inquiry = inquiryAddress(profile);
+  for (const control of $$("[data-contact-cta]")) {
+    control.hidden = !inquiry;
+    control.href = inquiry || "#contact";
+    if (/^https?:/i.test(inquiry)) {
+      control.target = "_blank";
+      control.rel = "noopener noreferrer";
+    } else {
+      control.removeAttribute("target");
+      control.removeAttribute("rel");
+    }
+  }
   const links = $("#contact-links");
   links.replaceChildren();
   if (profile.telegram) links.append(link("Telegram", profile.telegram, "button contact-primary", "out"));
@@ -89,7 +106,6 @@ function applyProfile(profile) {
     links.append(email, copy);
   }
   $("#contact").hidden = !links.childElementCount;
-  $$('a[href="#contact"]', $(".hero-actions")).forEach(control => { control.hidden = $("#contact").hidden; });
   $('.site-nav a[href="#contact"]').hidden = $("#contact").hidden;
 }
 
@@ -227,7 +243,9 @@ function projectCard(project) {
   arrow.append(icon("out"));
   title.append(arrow);
   heading.append(title);
-  body.append(meta, heading, element("p", "", project.summary));
+  body.append(meta, heading);
+  if (project.format) body.append(element("p", "project-format", project.format));
+  body.append(element("p", "", project.summary));
   if (project.tags.length) body.append(makeTags(project.tags));
   card.append(coverArt(project), body);
   return card;
@@ -253,7 +271,10 @@ function paintProjects(projects = visibleProjects()) {
   const terms = search.value.trim().toLocaleLowerCase("ru").split(/\s+/).filter(Boolean);
   const results = projects.filter(project => {
     if (category && project.category !== category) return false;
-    const haystack = [project.title, project.category, project.summary, project.description, project.year, ...project.tags].join(" ").toLocaleLowerCase("ru");
+    const haystack = [
+      project.title, project.category, project.format, project.summary, project.description,
+      project.problem, project.solution, project.benefit, project.year, ...project.tags,
+    ].join(" ").toLocaleLowerCase("ru");
     return terms.every(term => haystack.includes(term));
   });
   grid.replaceChildren(...results.map(projectCard));
@@ -356,12 +377,30 @@ function paintDetail(project) {
   const title = element("h2", "", project.title);
   title.id = "detail-title";
   const meta = element("p", "eyebrow accent", [project.category, project.year].filter(Boolean).join(" / "));
-  body.append(meta, title, element("p", "", project.description || project.summary));
-  if (project.tags.length) body.append(makeTags(project.tags));
+  body.append(meta, title);
+  if (project.format) body.append(element("p", "project-format", project.format));
+  const caseFields = [
+    ["Задача", project.problem], ["Решение", project.solution], ["Практическая польза", project.benefit],
+  ].filter(([, value]) => value);
+  if (caseFields.length) {
+    const facts = element("dl", "case-facts");
+    for (const [label, value] of caseFields) facts.append(element("dt", "", label), element("dd", "", value));
+    body.append(facts);
+    if (project.description) {
+      const notes = element("details", "case-notes");
+      notes.append(element("summary", "", "Подробнее о разработке"), element("p", "", project.description));
+      body.append(notes);
+    }
+  } else {
+    body.append(element("p", "", project.description || project.summary));
+  }
+  if (project.tags.length) body.append(element("h3", "case-tech-title", "Технологии"), makeTags(project.tags));
   if (project.interaction === "sieve") body.append(makeSieveDemo());
   const actions = element("div", "detail-links");
-  if (project.repo) actions.append(link("Исходный код", project.repo, "button primary", "out"));
-  if (project.demo) actions.append(link("Открыть демо", project.demo, "button primary", "out"));
+  const inquiry = inquiryAddress(visibleData().profile);
+  if (inquiry) actions.append(link("Обсудить похожую задачу", inquiry, "button primary", "out"));
+  if (project.repo) actions.append(link("Исходный код", project.repo, "button outline", "out"));
+  if (project.demo) actions.append(link("Открыть демо", project.demo, "button outline", "out"));
   const copy = button("Копировать ссылку", "button outline", "copy");
   copy.addEventListener("click", () => copyValue(new URL(detailPrefix + project.id, location.href).href, "Ссылка скопирована."));
   actions.append(copy);
